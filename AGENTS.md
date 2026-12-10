@@ -1,3 +1,31 @@
+# Multi Stream Keeper — instrucciones y continuidad del fork
+
+> Leer esta sección, [docs/MSK_DEVELOPMENT.md](docs/MSK_DEVELOPMENT.md) y las reglas upstream conservadas debajo antes de editar código. El diario debe actualizarse en el mismo commit que cada avance: fecha, cambios, pruebas realmente ejecutadas, resultados, bloqueos y próximo paso. No marcar como validado lo que solo fue implementado.
+
+## Reglas del fork
+
+- Repositorio activo: https://github.com/TheNestorHD/MultiStreamKeeper, rama `msk-development`. Mantener `main` y demás ramas intactas salvo autorización expresa. No force push, no release ni merge sin validación local.
+- Base funcional: Multi-Stream Recorder de ManletPride. Reutilizar su arquitectura modular, motor, clips/DVR, biblioteca, supervisión y pruebas; no crear un segundo motor de monitorización ni reescribir componentes probados sin motivo.
+- Incorporar captura de chat y visor del proyecto original StreamKeep de Nirlicnick, y mejoras de nuestro fork StreamKeep-YT. Ambos originales son MIT; conservar los avisos completos de copyright y licencia de todo código incorporado, con créditos visibles en About, documentación, instalador y futura web. Dependencias conservan sus licencias. No copiar código GPL del actualizador de ytm-rust: aprovechar ideas y escribir una implementación propia.
+- Windows 10/11 x64 como objetivo de distribución inicial. Compilar y probar exclusivamente en la PC del propietario. No lanzar GitHub Actions ni builds remotos; el workflow heredado se retira solo de esta rama. Conservar pruebas y reglas upstream.
+- Una aplicación instalable (Inno Setup), ejecutable sin consolas, dependencias incluidas, sin certificados raíz ni instalación de Python para el usuario final. Verificar licencias de redistribución de herramientas antes de publicar.
+- Priorizar grabaciones y chats intactos, recuperación y recursos bajos. No reiniciar, actualizar o matar procesos durante capturas, reconexiones o finalización/remux/chat; nunca afectar procesos ajenos. No borrar ni modificar grabaciones existentes en una migración sin aprobación explícita.
+- Mantener versión única en `msr/__init__.py` y las comprobaciones de versión upstream. No duplicar la versión en AGENTS.md.
+- Interfaz Fluent 2 oscura inspirada en Windows, Segoe UI, temas/tokens existentes centralizados, accesibilidad, navegación compacta. No introducir dependencias visuales o recursos sin revisar compatibilidad, licencias y pruebas.
+- No prometer que cualquier extractor soporta monitorización, DVR o chat: validar plataforma por plataforma. Capturar únicamente contenido autorizado. No publicar credenciales, cookies, tokens ni datos de chats privados en el repositorio.
+
+## Punto de partida (2026-12-10)
+
+El nuevo fork es la base elegida; **la integración aún no se ha realizado**. El proyecto anterior queda como referencia y respaldo:
+https://github.com/TheNestorHD/StreamKeep-YT/tree/windows-desktop (head `d9d8b0eb3698c2fc0da424d9dc1666335889c8ed`).
+Conservar los detalles de integración y el backlog en [docs/MSK_DEVELOPMENT.md](docs/MSK_DEVELOPMENT.md).
+
+Próximo paso: establecer un baseline de pruebas de Multi-Stream Recorder en Windows local y revisar interfaces entre poller/recorder/worker, biblioteca, chat, actualizador y empaquetado. Migrar por incrementos pequeños, con pruebas de regresión antes de cambiar la interfaz o el mecanismo de actualización.
+
+---
+
+# Reglas originales de Multi-Stream Recorder (conservadas íntegramente)
+
 # Agent notes — Multi-Stream Recorder
 
 Read this before changing code. The project is **not** a single-file script anymore. Several clip and GUI bugs were already fixed; reintroducing the old approaches will regress them.
