@@ -67,7 +67,7 @@ def _coerce_specs():
         ("Recording", "min_file_size_mb", "float", 2.0, 0.0, None),
         ("Timeouts", "stream_check_timeout", "int", 30, 1, None),
         ("Timeouts", "ffmpeg_timeout", "int", 600, 1, None),
-        ("Timeouts", "poll_interval_minutes", "float", 3.0, 0.5, 120.0),
+        ("Timeouts", "poll_interval_minutes", "float", 0.5, 0.5, 120.0),
         ("Timeouts", "poll_jitter_percent", "int", 20, 0, 100),
         ("Timeouts", "error_backoff_max_minutes", "float", 15.0, 0.0, None),
         ("Timeouts", "reconnect_grace_minutes", "int", 3, 0, None),
@@ -82,7 +82,7 @@ def _coerce_specs():
         ("Cleanup", "purge_on_startup", "bool", True, None, None),
         ("Twitch", "push_enabled", "bool", False, None, None),
         ("YouTube", "live_from_start", "bool", True, None, None),
-        ("YouTube", "live_from_start_max_minutes", "float", 15.0, 0.0, 7200.0),
+        ("YouTube", "live_from_start_max_minutes", "float", 0.0, 0.0, 7200.0),
         ("Health", "check_minutes", "float", 10.0, 0.0, 1440.0),
         ("Sounds", "go_live", "bool", False, None, None),
         ("Sounds", "problems", "bool", False, None, None),
@@ -270,7 +270,7 @@ class Config:
         'Timeouts': {
             'stream_check_timeout': '30',
             'ffmpeg_timeout': '600',
-            'poll_interval_minutes': '3',     # base interval for offline stream checks
+            'poll_interval_minutes': '0.5',     # base interval for offline stream checks
             'poll_jitter_percent': '20',      # random ±% added to each poll (avoids synchronized bursts)
             'error_backoff_max_minutes': '15', # max delay after server errors (backoff resets on success)
             'reconnect_grace_minutes': '3',   # fast 15s polling after a stream drops unexpectedly
@@ -314,7 +314,7 @@ class Config:
             # Only for a start missed between checks: a broadcast live longer than this (minutes)
             # records from now, with no backlog. Never below the check interval + 2 min.
             # 0 = no limit (grabs up to yt-dlp's 120 h, more like a VOD download).
-            'live_from_start_max_minutes': '15',
+            'live_from_start_max_minutes': '0',
         },
         'Advanced': {
             # Passes --verbose to yt-dlp/streamlink AND disables the stderr
@@ -562,7 +562,7 @@ class Config:
     def _migrate_from_start_hours(self):
         """[YouTube] live_from_start_max_hours -> live_from_start_max_minutes.
 
-        The old default (12) is dropped so the new default (15 min) applies; any other value
+        The old default (12) is dropped so the new default (unlimited) applies; any other value
         is kept as minutes (hours x 60, at most 7200). Returns True if the file changed.
         """
         old = 'live_from_start_max_hours'

@@ -150,11 +150,11 @@ class PlanTests(TmpCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "evil")))
 
     def test_settings_defaults_and_bad_values(self):
-        self.assertEqual(ls.settings(cfg()), (True, 15.0))
+        self.assertEqual(ls.settings(cfg()), (True, 0.0))
         p = cfg()
         p.set("YouTube", "live_from_start", "maybe")
         p.set("YouTube", "live_from_start_max_minutes", "x")
-        self.assertEqual(ls.settings(p), (True, 15.0))
+        self.assertEqual(ls.settings(p), (True, 0.0))
         p.set("YouTube", "live_from_start", "false")
         p.set("YouTube", "live_from_start_max_minutes", "30")
         self.assertEqual(ls.settings(p), (False, 30.0))
@@ -366,6 +366,8 @@ class WorkerHarness:
         self.config["Paths"].update(streams_dir=root, fallback_dir="off")
         self.config["Recording"].update(min_disk_space_gb="0", min_file_size_mb="0")
         self.config["YouTube"]["live_from_start"] = enabled
+        # Preserve a finite limit for the existing tests of limit and margin logic.
+        self.config["YouTube"]["live_from_start_max_minutes"] = "15"
         self.config["Timeouts"]["poll_interval_minutes"] = poll
         self.from_start_files = from_start_files
         self.release_age = release_age
@@ -467,6 +469,13 @@ class WorkerTests(TmpCase):
         self.assertNotIn("--live-from-start", h.cmds[0])
         self.assertTrue(any("limit 15 min" in m for m in h.records), h.records)
 
+    def test_late_detection_with_unlimited_dvr(self):
+        h = WorkerHarness(self, self.root, release_age=3 * 3600)
+        h.config["YouTube"]["live_from_start_max_minutes"] = "0"
+        h.max_captures = 1
+        h.run()
+        self.assertIn("--live-from-start", h.cmds[0])
+
     def test_slow_checks_raise_the_limit(self):
         # 20 min old, but checks every 30 min (+20 % jitter): 38 min limit, caught from the start
         h = WorkerHarness(self, self.root, release_age=20 * 60, poll="30")
@@ -478,7 +487,7 @@ class WorkerTests(TmpCase):
 class SettingsTests(unittest.TestCase):
     def test_defaults_and_validation(self):
         self.assertEqual(Config.DEFAULT_CONFIG["YouTube"],
-                         {"live_from_start": "true", "live_from_start_max_minutes": "15"})
+                         {"live_from_start": "true", "live_from_start_max_minutes": "0"})
         specs = {(s, k): kind for s, k, kind, *_ in _coerce_specs()}
         self.assertEqual(specs[("YouTube", "live_from_start")], "bool")
         self.assertEqual(control.validate_setting("YouTube", "live_from_start", "off"), "false")
@@ -533,7 +542,7 @@ class SettingsTests(unittest.TestCase):
 
     def test_old_hours_setting_is_migrated(self):
         c, saved = self.migrated("[YouTube]\nlive_from_start = true\nlive_from_start_max_hours = 12\n")
-        self.assertEqual(c.get("YouTube", "live_from_start_max_minutes"), "15", "old default -> new default")
+        self.assertEqual(c.get("YouTube", "live_from_start_max_minutes"), "0", "old default -> unlimited")
         self.assertNotIn("max_hours", saved)
         c, saved = self.migrated("[YouTube]\nlive_from_start_max_hours = 2\n")
         self.assertEqual(c.get("YouTube", "live_from_start_max_minutes"), "120")

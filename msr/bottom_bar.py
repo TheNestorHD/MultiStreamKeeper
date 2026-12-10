@@ -32,6 +32,7 @@ class BottomBar:
         "Relaxed (5 min)": 5.0,
         "Normal (3 min)": 3.0,
         "Fast (1 min)": 1.0,
+        "30 sec": 0.5,
     }
     CUSTOM_POLL_LABEL = "Custom\u2026"
     POLL_MIN_MINUTES = 0.5
@@ -166,7 +167,7 @@ class BottomBar:
 
     def _build_poll_selector(self) -> None:
         self.poll_label = tk.Label(self.toggle_frame, text="Polling:", font=("Segoe UI", 9))
-        current_poll = self.config.getfloat("Timeouts", "poll_interval_minutes", fallback=3.0)
+        current_poll = self.config.getfloat("Timeouts", "poll_interval_minutes", fallback=0.5)
         poll_default = next(
             (n for n, v in self.POLL_PRESETS.items() if abs(v - current_poll) < 0.1),
             self._custom_poll_display(current_poll),
@@ -317,7 +318,7 @@ class BottomBar:
             self.poll_var.set(display)
             self._apply_poll_interval(minutes, display)
         else:
-            minutes = self.POLL_PRESETS.get(selected, 3.0)
+            minutes = self.POLL_PRESETS.get(selected, 0.5)
             self._apply_poll_interval(minutes, selected)
 
     def _apply_clip_length(self, seconds: int, display_name: str) -> None:

@@ -42,3 +42,24 @@ Solo documentación de continuidad y configuración de la rama de trabajo. Se co
 
 ### Siguiente sesión
 Leer AGENTS.md y este diario. Inspeccionar la base y preparar la compilación local de MSR/MSK antes de integrar funcionalidades. Actualizar este diario después de cada avance. No depender del historial de conversaciones.
+
+
+## 2026-12-10 — Baseline manual del propietario y primer ajuste
+
+Resultado de la prueba del programa original en Windows, informado por Néstor: 14/22 comprobaciones aprobadas, 8 pendientes (64% redondeado). No se recibió todavía el resultado de la suite automatizada.
+
+- Funcionamiento básico, 5/5: abre, pestañas, persistencia de ajustes, bandeja y ausencia de consolas secundarias.
+- Grabación, 4/7: detecta YouTube y Kick, muestra resolución/FPS/bitrate y vista previa. Pendientes: inicio de emisión YouTube (se observó que no retrocede cuando la emisión ya estaba iniciada), remux al terminar y reproducción MP4 con audio/video.
+- Clips/DVR, 5/5: Clip Now 30 s, retroceso durante grabación, audio, selección In/Out y exportación sin cortar captura.
+- Estabilidad, 0/5 verificados: corte breve de red, conservación de parciales, cierre de procesos propios, no afectar otros FFmpeg/yt-dlp y funcionamiento por horas. No interpretar pendiente como fallo.
+- Feedback de interfaz: confusa; rediseñar con Fluent 2 priorizando acciones y estado de grabación.
+
+Decisiones del propietario: retirar Twitch Instant Alerts y Fishtank (incluidos login, controles y soporte específico, sin romper otras plataformas; migración no destructiva). Preferir consultas de 30 s. Se decide conservar Telegram opcional, desactivado por defecto, en integración avanzada; añadir webhooks Discord para inicio, finalización verificada y errores. No enviar el video por Discord ni exponer URLs de webhook o secretos. No copiar tokens ni reutilizar client IDs upstream sin revisar autorización. No retirar las pruebas upstream antes de revisar qué comportamiento protegen.
+
+Cambios de este incremento:
+- Defaults para nuevas configuraciones: polling nominal de 30 s (0.5 min), con jitter existente de ±20% y backoff/floors upstream; selector explícito 30 sec. No se sobrescriben ajustes persistidos. Para una frecuencia sin jitter, configurar 0% manualmente. Twitch push y Kick push conservan aún el comportamiento upstream; la retirada completa de Twitch queda pendiente.
+- YouTube: límite por defecto 0 (sin límite de antigüedad, sujeto al DVR disponible y yt-dlp). Un valor explícito 15 de una instalación previa sigue respetándose. La lógica upstream sigue requiriendo identificador y hora de inicio conocidos y evita recapturar un ID ya marcado; si DVR no funciona, cae a live. Diagnosticar esos casos antes de modificar el plan de captura. Si el evento observado fue por límite de 15 minutos, esto elimina ese bloqueo para nuevas configuraciones; no afirmar que la causa exacta del caso del usuario fue confirmada sin log.
+- Vista previa: intervalo objetivo 1000 ms frente a 4000 ms. Conservar cola de una captura por lote, backoff por fallo y omisión si el panel no está visible. No garantizar un fotograma por segundo por canal bajo carga; medir CPU/RAM y disco.
+- Pruebas de regresión y expectativas de defaults ajustadas; no ejecutadas en este entorno. No se cambió la versión ni se compiló; no se tocó main ni se usó GitHub Actions.
+
+Próximo paso: validar estos cambios con la configuración real (Options > YouTube > Only if live for at most = 0; Polling > 30 sec; Twitch instant alerts desactivados). Probar con una emisión nueva autorizada de más de 15 min y DVR activo; observar el log "Recording from the start of the broadcast" o razón explícita de fallback. No borrar marcadores ni repetir una emisión ya capturada indiscriminadamente. Completar pruebas de remux y estabilidad, enviar baseline-tests.log. Luego retirar Twitch Instant Alerts y Fishtank de forma incremental, preservando las pruebas de otras plataformas. Separar rediseño, packaging y Discord de esos cambios.

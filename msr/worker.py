@@ -2350,7 +2350,7 @@ def record_worker(args):
     ffmpeg_path = config.get('Advanced', 'ffmpeg_path', fallback='ffmpeg') or 'ffmpeg'
     stream_check_timeout = parser_getint(config, 'Timeouts', 'stream_check_timeout', 30)
     ffmpeg_timeout = parser_getint(config, 'Timeouts', 'ffmpeg_timeout', 600)
-    poll_interval_minutes = parser_getfloat(config, 'Timeouts', 'poll_interval_minutes', 3.0)
+    poll_interval_minutes = parser_getfloat(config, 'Timeouts', 'poll_interval_minutes', 0.5)
     poll_jitter_percent = parser_getint(config, 'Timeouts', 'poll_jitter_percent', 20)
     error_backoff_max_minutes = parser_getfloat(config, 'Timeouts', 'error_backoff_max_minutes', 15.0)
     reconnect_grace_minutes = parser_getint(config, 'Timeouts', 'reconnect_grace_minutes', 3)

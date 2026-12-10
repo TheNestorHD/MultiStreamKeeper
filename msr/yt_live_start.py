@@ -13,7 +13,7 @@ How it differs from the normal live capture:
 - Only the first segment of a broadcast uses it. Reconnects, size/time splits
   and a second sighting of the same video id record live as before.
 - It only covers a start missed between checks: a broadcast live longer than
-  [YouTube] live_from_start_max_minutes (default 15, never below the check
+  [YouTube] live_from_start_max_minutes (0 = unlimited by default; a positive limit is never below the check
   interval + 2 min) records live only. No start time, or DVR turned off
   (yt-dlp exits with no data) also fall back to the normal live capture.
 """
@@ -44,9 +44,9 @@ def settings(config):
     except ValueError:
         enabled = True
     try:
-        max_minutes = float(config.get("YouTube", "live_from_start_max_minutes", fallback="15") or 0)
+        max_minutes = float(config.get("YouTube", "live_from_start_max_minutes", fallback="0") or 0)
     except ValueError:
-        max_minutes = 15.0
+        max_minutes = 0.0
     return enabled, min(7200.0, max(0.0, max_minutes))
 
 

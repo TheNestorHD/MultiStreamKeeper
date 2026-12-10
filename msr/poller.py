@@ -203,7 +203,7 @@ class PollCoordinator:
         except Exception:
             mins = 0.0
         if mins <= 0:
-            mins = parser_getfloat(self.config, "Timeouts", "poll_interval_minutes", 3.0)
+            mins = parser_getfloat(self.config, "Timeouts", "poll_interval_minutes", 0.5)
         return max(1.0, mins * 60.0)
 
     def _jitter_percent(self) -> int:

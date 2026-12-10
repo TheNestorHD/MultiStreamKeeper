@@ -1343,7 +1343,7 @@ class StreamRecorder:
         # Lets the GUI change the poll interval live, without a restart.
         self.runtime = self.manager.dict()
         self.runtime['poll_interval_minutes'] = config.getfloat(
-            'Timeouts', 'poll_interval_minutes', fallback=3.0)
+            'Timeouts', 'poll_interval_minutes', fallback=0.5)
         try:
             from msr.telegram_queue import upload_enabled
             self.runtime['telegram_upload'] = bool(upload_enabled(config))

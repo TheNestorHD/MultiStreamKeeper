@@ -71,7 +71,7 @@ class CoerceConfigTests(unittest.TestCase):
             "[Timeouts]\n"
             "poll_interval_minutes = 0.01\n"
         )
-        self.assertAlmostEqual(cfg.getfloat("Timeouts", "poll_interval_minutes"), 3.0)
+        self.assertAlmostEqual(cfg.getfloat("Timeouts", "poll_interval_minutes"), 0.5)
 
     def test_invalid_bool_reset(self):
         cfg, _ = self._cfg(

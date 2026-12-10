@@ -92,7 +92,7 @@ For per-machine launcher settings, create an untracked `run_msr.local.bat` next 
 
 **Recording**
 - **Lightweight idle polling**: offline channels share an in-process polling coordinator with staggered startup — batching up to 100 Twitch channels per Helix `GET /helix/streams` call when signed in, using Kick's lightweight HTTP API before falling back to streamlink, and sharing one Fishtank catalog login. A dedicated capture worker process is spawned only when a channel goes live and hands the channel back cleanly once the stream ends.
-- Automatic live detection with jittered polling (default 3 min) and back-off on errors only. When Kick or Twitch WebSocket push is actively connected, offline fallback polling relaxes to a 10-minute floor.
+- Automatic live detection with jittered polling (fork default 30 seconds) and back-off on errors only. When Kick or Twitch WebSocket push is actively connected, offline fallback polling relaxes to a 10-minute floor.
 - **Kick realtime push**: one WebSocket to Kick's realtime service wakes a channel within seconds of go-live; polling keeps running underneath.
 - **Twitch push** (opt-in): **Options > Twitch > Connect** signs in once with a code at twitch.tv/activate and turns it on. Twitch allows push for up to 10 channels (recording ones first); the rest, and everything else, keep polling. **Manage on Twitch** opens your Twitch connections; **Disconnect** removes MSR's access. After a push connection drops and comes back, MSR runs one catch-up check so a go-live in between isn't missed.
 - **Presence for Off channels**: Off channels are never recorded, but MSR still learns whether they are live, so the Live filter is accurate.
@@ -170,7 +170,7 @@ Use **+ Add channel**. Accepted forms:
 | Fishtank | `fishtank:director` or a raw stream id |
 | Custom | any URL yt-dlp supports, or an `.m3u8` |
 
-**YouTube from the start:** when a YouTube channel is found live within its first 15 minutes, MSR records it from the beginning (yt-dlp `--live-from-start`), so a start between two checks is not lost. It catches up faster than real time, then follows live. Later broadcasts record live only. The limit is **Options → YouTube → Only if live for at most (min)** (`[YouTube] live_from_start_max_minutes`, 0–7200, 0 = no limit). Raise it to grab older footage, which works more like a VOD download. Turn it off with `live_from_start = false`. It counts as at least the check interval + jitter + 2 min. While it catches up the status says *catching up from start*. Clip Now, Screenshot and the live Clip Editor are unavailable then (the tooltip says *Available once caught up to live*), because there is no live file to cut from yet. The preview still shows a picture, but from the point it has downloaded so far, not live. Once it reaches live MSR ends that part and goes on with a normal live recording, so you get two files and Clip Now works again. Video and audio come down as separate parts that MSR merges at the end. yt-dlp marks this feature experimental; downloading a finished broadcast (VOD) is a separate, future feature.
+**YouTube from the start:** when a YouTube channel is found live, MSR attempts to record it from the earliest available DVR position (no age limit by default in this fork) (yt-dlp `--live-from-start`), so a start between two checks is not lost. It catches up faster than real time, then follows live. If a positive age limit is configured, broadcasts older than that limit record live only. The limit is **Options → YouTube → Only if live for at most (min)** (`[YouTube] live_from_start_max_minutes`, 0–7200, 0 = no limit). Raise it to grab older footage, which works more like a VOD download. Turn it off with `live_from_start = false`. It counts as at least the check interval + jitter + 2 min. While it catches up the status says *catching up from start*. Clip Now, Screenshot and the live Clip Editor are unavailable then (the tooltip says *Available once caught up to live*), because there is no live file to cut from yet. The preview still shows a picture, but from the point it has downloaded so far, not live. Once it reaches live MSR ends that part and goes on with a normal live recording, so you get two files and Clip Now works again. Video and audio come down as separate parts that MSR merges at the end. yt-dlp marks this feature experimental; downloading a finished broadcast (VOD) is a separate, future feature.
 
 **Other sources:** Fishtank.live support is built in, but the show is between seasons and has no live cameras right now. Its camera list changes every season, so it may need an update when a new one starts. Details: [docs/fishtank.md](docs/fishtank.md).
 
@@ -208,11 +208,11 @@ Or leave the password out and set the `MSR_FISHTANK_PASSWORD` environment variab
 | `Recording/max_record_hours` | 12 | Length split (0 = off) |
 | `Recording/min_disk_space_gb` | 5 | Low-space threshold for the recordings and fallback drives (status, health) |
 | `Recording/filename_pattern` | `{username}_{timestamp}` | Tokens: `{username} {platform} {date} {time} {timestamp} {title}` |
-| `YouTube/live_from_start`, `live_from_start_max_minutes` | true, 15 | Record a new broadcast from its start; only if live for at most this long (0-7200, 0 = no limit) |
+| `YouTube/live_from_start`, `live_from_start_max_minutes` | true, 0 | Record a new broadcast from its start; only if live for at most this long (0-7200, 0 = no limit) |
 | `Twitch/push_enabled` | false | Twitch go-live push (set by Options > Twitch > Connect) |
 | `Health/check_minutes` | 10 | Health check interval (0 = off) |
 | `Sounds/go_live`, `problems`, `clip_saved` | false | Optional sounds; `quiet_while_locked` true |
-| `Timeouts/poll_interval_minutes` | 3 | Offline check interval (also in the Polling menu) |
+| `Timeouts/poll_interval_minutes` | 0.5 | Offline check interval (also in the Polling menu) |
 | `Timeouts/reconnect_grace_minutes`, `reconnect_extended_minutes` | 3, 10 | 15 s polling after a drop, then 30 s polling |
 | `Cleanup/auto_purge_days` | 7 | Days before PendingDeletion is emptied |
 | `Cleanup/max_log_size_mb`, `log_backup_count` | 20, 3 | Log rotation |
@@ -356,7 +356,7 @@ python -m unittest discover -s tests -t .
 
 On Linux, run that under a virtual display so the Tk tests execute (`xvfb-run -a python -m unittest discover -s tests -t .`) with `python3-tk` installed. Windows Python already includes Tk.
 
-GitHub Actions (`.github/workflows/tests.yml`) runs that suite on every push, pull request, and manual dispatch. The matrix is `ubuntu-latest` and `windows-latest`, each with Python 3.12 and 3.14, and `fail-fast` is off so one OS does not cancel the other. Linux installs Tk and uses Xvfb. Branch protection on `main` should require all four checks; see [CONTRIBUTING.md](CONTRIBUTING.md).
+MSK development runs this suite locally on the owner’s Windows PC. The upstream workflow is not used on `msk-development`. See [AGENTS.md](AGENTS.md) and [docs/MSK_DEVELOPMENT.md](docs/MSK_DEVELOPMENT.md).
 
 Code lives in `msr/`; `Multi-Stream-Recorder.py` is the entry point and `run_msr.pyw` the launcher. See [AGENTS.md](AGENTS.md) for the layout, design notes and gotchas, and [llms.txt](llms.txt) for a manual aimed at AI assistants.
 

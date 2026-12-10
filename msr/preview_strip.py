@@ -29,7 +29,7 @@ class PreviewStrip:
     PREVIEW_H = 90
     PREVIEW_BIG_W = 960
     PREVIEW_BIG_H = 540  # 6x strip; sharper pin without a full 1080p still
-    PREVIEW_MS = 4000
+    PREVIEW_MS = 1000  # Target cadence; never overlap a busy batch.
 
     def __init__(
         self,

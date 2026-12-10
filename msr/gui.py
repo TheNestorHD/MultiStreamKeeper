@@ -1781,7 +1781,7 @@ def main_gui(config):
         except Exception:
             pass
         if (section, key) == ("Timeouts", "poll_interval_minutes"):
-            bottom_bar.reflect_poll(config.getfloat('Timeouts', 'poll_interval_minutes', fallback=3.0))
+            bottom_bar.reflect_poll(config.getfloat('Timeouts', 'poll_interval_minutes', fallback=0.5))
         elif (section, key) == ("Clipping", "clip_length_seconds"):
             bottom_bar.reflect_clip(config.getint('Clipping', 'clip_length_seconds', fallback=30))
 
