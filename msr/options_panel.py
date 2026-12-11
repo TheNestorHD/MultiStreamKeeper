@@ -76,8 +76,14 @@ GROUPS = (
     )),
     ("Checking", False, (
         row("Timeouts", "poll_interval_minutes", "Check every (min)", hint="0.5\u2013120",
-            tip="How often offline channels are checked. Kick and Twitch instant alerts\n"
+            tip="How often offline channels are checked. Kick instant alerts\n"
                 "wake a channel sooner; these checks always keep running.", applies=NOW),
+    )),
+    ("Live previews", False, (
+        row("GUI", "preview_interval_seconds", "Refresh every (sec)", "choice",
+            "0 = off; 1 = one frame per second target",
+            "Previews pause while hidden; slow frame grabs never overlap.",
+            applies=NOW, choices=("0", "1", "2", "5", "10"), width=6),
     )),
     ("Folders", False, (
         row("Paths", "streams_dir", "Recordings", "dir", "used from the next start",
@@ -183,8 +189,10 @@ class OptionsPanel:
                  tooltip=None, api=te, connect_job=tc.ConnectJob, opener=webbrowser.open,
                  ask_dir=None, ask_file=None, fishtank_test=_fishtank_test, ffmpeg_check=_ffmpeg_check,
                  environ=os.environ, sound_test=None, open_updates=None,
-                 on_telegram_changed=None, telegram_status=None, telegram_test=None):
+                 on_telegram_changed=None, telegram_status=None, telegram_test=None,
+                 legacy_integrations=True):
         self.config = config
+        self.legacy_integrations = legacy_integrations
         self.data_dir = data_dir
         self.apply_setting = apply_setting
         self.on_twitch_changed = on_twitch_changed or (lambda: None)
@@ -222,12 +230,15 @@ class OptionsPanel:
         self.body = self.area.body
         self._win = self.area.window
 
-        self._build_twitch(t)
+        if self.legacy_integrations:
+            self._build_twitch(t)
+        for title, collapsed, rows in GROUPS:
+            if title == "Fishtank login" and not self.legacy_integrations:
+                continue
+            self._build_group(title, collapsed, rows, t)
         if open_updates is not None:
             self._build_updates()
         self._build_telegram(t)
-        for title, collapsed, rows in GROUPS:
-            self._build_group(title, collapsed, rows, t)
         self.message = ttk.Label(self.body, text="", foreground=t["muted"])
         self.message.pack(fill=tk.X, pady=(6, 0))
         self.refresh_status()
@@ -750,6 +761,8 @@ class OptionsPanel:
     def reflect(self, section, key):
         """Show the stored value (after a failed edit or a change from elsewhere)."""
         if (section, key) == ("Twitch", "push_enabled"):
+            if not self.legacy_integrations:
+                return
             self.push_var.set(bool(self.config.getboolean("Twitch", "push_enabled", False)))
             return
         if (section, key) == ("Clipping", "screenshot_format"):
@@ -830,6 +843,8 @@ class OptionsPanel:
         self.on_twitch_changed()
 
     def refresh_status(self, state=None, login=None):
+        if not self.legacy_integrations:
+            return
         if state is None:
             state, login = tc.status_of(self.data_dir, self.client_id(), self.api)
         t = _themes.current()
@@ -964,7 +979,9 @@ class OptionsPanel:
             self.refresh_status()
 
     def activate(self):
-        """Tab opened: validate the saved token on a thread."""
+        """Tab opened: validate the saved token on a thread (legacy integration only)."""
+        if not self.legacy_integrations:
+            return
         cid = self.client_id()
 
         def done(res):
@@ -978,7 +995,8 @@ class OptionsPanel:
     def apply_theme(self):
         t = _themes.current()
         self.area.apply_theme()
-        self.link.configure(foreground=t["link"])
+        if self.legacy_integrations:
+            self.link.configure(foreground=t["link"])
         for h in self.hints.values():
             h.configure(foreground=t["muted"])
         if getattr(self, "_tg_head_note", None) is not None:

@@ -55,7 +55,7 @@ class ListTests(unittest.TestCase):
         self.assertEqual(shown, list(themes.THEME_NAMES))              # every theme once, in list order
         self.assertTrue(all(themes.THEMES[n].dark for n in themes.GROUP_DARK))
         self.assertFalse(any(themes.THEMES[n].dark for n in themes.GROUP_LIGHT))
-        self.assertEqual(set(themes.GROUP_BUILTIN), set(ORIGINAL))
+        self.assertEqual(set(themes.GROUP_BUILTIN), set(ORIGINAL) | {"Fluent Dark"})
 
     def test_names_are_plain_ascii_so_config_ini_stays_simple(self):
         for name in NEW:

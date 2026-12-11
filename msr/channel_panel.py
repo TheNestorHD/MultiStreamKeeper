@@ -24,7 +24,7 @@ PLATFORM_LABELS = {
 }
 
 # Order shown in the Add Channel platform picker.
-ADD_PLATFORMS = ["kick", "twitch", "youtube", "rumble", "tiktok", "fishtank", "custom"]
+ADD_PLATFORMS = ["kick", "twitch", "youtube", "rumble", "tiktok", "custom"]
 
 
 def move_list_items(seq, indices, to="top"):
@@ -420,6 +420,8 @@ def open_add_channel_dialog(root, theme, on_add, initial_text="",
     from tkinter import ttk
 
     plat, name = guess_platform_from_text(initial_text)
+    if plat == "fishtank":
+        plat, name = "kick", initial_text.strip()
     if plat is None:
         plat = initial_platform if initial_platform in ADD_PLATFORMS else "kick"
 
@@ -457,6 +459,9 @@ def open_add_channel_dialog(root, theme, on_add, initial_text="",
 
     def _on_name_change(*_):
         p, rest = guess_platform_from_text(name_var.get())
+        if p == "fishtank":
+            err.configure(text="Fishtank is no longer supported.")
+            return
         if p is not None and rest != name_var.get():
             plat_var.set(PLATFORM_LABELS[p])
             name_var.set(rest)
@@ -470,6 +475,9 @@ def open_add_channel_dialog(root, theme, on_add, initial_text="",
         n = name_var.get().strip()
         if not n:
             err.configure(text="Enter a channel name.")
+            return "break"
+        if guess_platform_from_text(n)[0] == "fishtank":
+            err.configure(text="Fishtank is no longer supported.")
             return "break"
         ok, msg = on_add(n, label_to_key.get(plat_var.get(), "kick"))
         if ok:

@@ -367,3 +367,7 @@ For personal archival of streams you are allowed to record. Follow each site's t
 ## Author and license
 
 Created by ManletPride, built with assistance from Claude (Anthropic) and Grok (xAI). MIT License, see [LICENSE](LICENSE).
+
+
+### Multi Stream Keeper development preview
+In the development fork, select **Theme... > Fluent Dark** for the new Windows-inspired palette. Existing themes and settings remain intact. Options > Live previews sets a 0–10 second target (0 disables previews; presets 1, 2, 5, 10); previews remain serialized and pause when hidden. Twitch EventSub instant alerts are not started by MSK; normal polling still works. Dedicated Fishtank login and new channel entries are disabled, existing archive folders and configuration are not removed. Legacy implementation and tests remain in the source for now. Telegram is optional; Discord notifications and the full layout redesign are still pending.

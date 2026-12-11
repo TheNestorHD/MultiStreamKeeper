@@ -405,6 +405,21 @@ _add(_make(
     chart_track="#e6dccb", chart_accent="#8a4b08", tip_bg="#fffbe6", tip_fg="#2b2620", tip_edge="#a07c00",
     **_SITES_LIGHT))
 
+_add(_make(
+    "Fluent Dark", True, bg="#202020", panel="#282828", fg="#f5f5f5", muted="#bdbdbd",
+    hint="#bdbdbd", disabled_fg="#969696", border="#454545",
+    accent="#60cdff", accent_fg="#10202a", select_bg="#383838", select_fg="#f5f5f5",
+    title_bg="#202020", title_fg="#f5f5f5", title_border="#454545",
+    entry_bg="#242424", entry_fg="#f5f5f5", placeholder="#bdbdbd", listbox_bg="#282828", listbox_fg="#f5f5f5",
+    btn_bg="#2d2d2d", btn_fg="#f5f5f5", btn_hover="#383838", btn_hover_fg="#f5f5f5",
+    start_bg="#60cdff", start_fg="#10202a", stop_bg="#2d2d2d", stop_fg="#ff99a4",
+    tab_bg="#282828", tab_fg="#f5f5f5", tree_bg="#202020", tree_heading_bg="#2d2d2d",
+    log_bg="#242424", log_fg="#f5f5f5", log_warn="#fce100", log_error="#ff99a4", find_bg="#fce100",
+    ok="#6ccb9a", warn="#fce100", error="#ff99a4", link="#60cdff", badge="#fce100",
+    rec_fg="#ff99a4", completed_fg="#6ccb9a", offline_fg="#bdbdbd", check_fg="#60cdff", remux_fg="#fce100",
+    chart_track="#383838", chart_accent="#60cdff", tip_bg="#2d2d2d", tip_fg="#f5f5f5", tip_edge="#808080",
+    **_SITES_DARK))
+
 from msr import theme_palettes  # noqa: E402  (data only)
 
 # Omarchy-inspired themes: dark ones first, then light, after the six hand-made themes. PowerShell Blue stays first.

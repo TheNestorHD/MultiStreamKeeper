@@ -775,6 +775,7 @@ def main_gui(config):
         open_updates=lambda: _open_updates(),
         on_telegram_changed=_telegram_sync, telegram_status=_telegram_status,
         telegram_test=_telegram_test,
+        legacy_integrations=False,
     )
     notebook.add(options_panel.frame, text="  Options  ")
 
@@ -1782,6 +1783,8 @@ def main_gui(config):
             pass
         if (section, key) == ("Timeouts", "poll_interval_minutes"):
             bottom_bar.reflect_poll(config.getfloat('Timeouts', 'poll_interval_minutes', fallback=0.5))
+        elif (section, key) == ("GUI", "preview_interval_seconds"):
+            status_panel.preview_strip.kick()
         elif (section, key) == ("Clipping", "clip_length_seconds"):
             bottom_bar.reflect_clip(config.getint('Clipping', 'clip_length_seconds', fallback=30))
 

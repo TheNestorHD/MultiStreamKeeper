@@ -63,3 +63,18 @@ Cambios de este incremento:
 - Pruebas de regresión y expectativas de defaults ajustadas; no ejecutadas en este entorno. No se cambió la versión ni se compiló; no se tocó main ni se usó GitHub Actions.
 
 Próximo paso: validar estos cambios con la configuración real (Options > YouTube > Only if live for at most = 0; Polling > 30 sec; Twitch instant alerts desactivados). Probar con una emisión nueva autorizada de más de 15 min y DVR activo; observar el log "Recording from the start of the broadcast" o razón explícita de fallback. No borrar marcadores ni repetir una emisión ya capturada indiscriminadamente. Completar pruebas de remux y estabilidad, enviar baseline-tests.log. Luego retirar Twitch Instant Alerts y Fishtank de forma incremental, preservando las pruebas de otras plataformas. Separar rediseño, packaging y Discord de esos cambios.
+
+
+## 2026-12-10 — Segundo incremento de pruebas
+
+Néstor confirmó con una captura que YouTube recupera una emisión de 2:02:51 de antigüedad (estado "catching up from start") mientras Kick graba simultáneamente, y que las miniaturas a 1 s son útiles. La captura confirma que empezó la recuperación histórica, no que terminó el archivo íntegro. Baseline manual actualizado: 15/22 comprobaciones (7 pendientes: MP4 final y audio/video, más cinco de estabilidad). Se conserva la regla de no volver a descargar un ID marcado a ciegas.
+
+Implementado para la siguiente prueba:
+- Tema selectable Fluent Dark con tokens en msr/themes.py, superficies neutras, acento celeste y estados legibles. No cambia el tema elegido ni el layout completo; conservar todos los temas upstream.
+- Options > Live previews: 1 s por defecto, presets 0 (off), 1, 2, 5, 10; acepta enteros 0–10. Aplica durante ejecución, conserva una sola tarea por lote y backoff, deja de solicitar frames si está oculto o desactivado.
+- UI principal sin Twitch Instant Alerts ni login Fishtank. No se crea el listener EventSub al iniciar sesión; el poller de Twitch no usa el floor de push. Se conserva la detección temporizada, incluso Helix si ya hay una autorización. Kick push no cambia. No borrar tokens o config antiguos automáticamente. Los módulos legacy y pruebas se mantienen; el CLI legacy de autenticación aún existe, pero no habilita el listener de producción.
+- Fishtank no aparece entre opciones de nuevos canales; GUI/CLI rechazan altas específicas y poller omite entradas antiguas con un aviso. Se preservan parseo y etiquetas de archivos históricos, configuración, código y pruebas upstream para evitar una migración destructiva. No se borran grabaciones. Retirar módulos legacy y comandos OAuth después de revisar dependencias.
+- Telegram queda después de ajustes comunes, sigue opcional y no se habilita automáticamente. Discord webhook, captura de chat, rediseño estructural, autoactualizador y empaquetado siguen pendientes.
+- Pruebas nuevas de configuración, compatibilidad y contraste; no ejecutadas aún en Windows. No se cambia versión upstream ni main ni GitHub Actions. No se detuvo la grabación del propietario.
+
+Prueba: cerrar de forma normal solo si se acepta separar la captura actual, esperar finalización/remux, git pull, run_msr.bat, seleccionar Fluent Dark, verificar Options y previews, iniciar monitorización. No forzar cierre ni borrar yt_from_start: el ID ya visto continuará en vivo tras un reinicio y puede quedar un corte. Preferir terminar la emisión actual antes de reemplazar la instancia si la prioridad es el archivo completo. Registrar remux, audio y duración.

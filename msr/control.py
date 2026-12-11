@@ -50,7 +50,8 @@ EXTRA_SETTINGS = {
 }
 LIVE_SETTINGS = {("Timeouts", "poll_interval_minutes")}   # pushed into a running session at once
 NOW_SETTINGS = {("Clipping", "clip_length_seconds"), ("Clipping", "screenshot_format"),
-                ("Clipping", "screenshot_quality"), ("Clipping", "clips_dir")}  # read per clip
+                ("Clipping", "screenshot_quality"), ("Clipping", "clips_dir"),
+                ("GUI", "preview_interval_seconds")}  # read per clip or preview tick
 
 
 class ControlError(Exception):
@@ -237,6 +238,8 @@ def roster_add(records, name, platform=None, enable=True) -> str:
     from msr.channel_panel import build_channel_key
     from msr.util import validate_channel_name
     platform, name = parse_add_text(name, platform)
+    if platform == "fishtank":
+        raise ControlError("Fishtank is no longer supported; existing archives are kept.", "invalid")
     existing = [r["name"] for r in records]
     ok, problem = validate_channel_name(name, platform, existing)
     if not ok:

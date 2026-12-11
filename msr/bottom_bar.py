@@ -207,14 +207,9 @@ class BottomBar:
         )
 
     def _build_health_controller(self) -> None:
+        # No EventSub sign-in health check in MSK's polling-only mode.
         def _health_twitch():
-            from msr import twitch_eventsub as _te
-            return _health.twitch_issue(
-                _te.load_token(self.library_data_dir),
-                self.config.getboolean("Twitch", "push_enabled", fallback=False),
-                _te.validate, _te.TwitchAuthError,
-                fresh=_te.TokenStore(self.library_data_dir).get_fresh,
-            )
+            return None
 
         self.health_ctl = _health_ui.HealthController(
             self.frame, config=self.config,

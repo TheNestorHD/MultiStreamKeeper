@@ -1384,12 +1384,10 @@ class StreamRecorder:
         # instant a Kick channel goes live (supplements polling, never
         # replaces it).  No-op if websocket-client isn't installed.
         self.kick_push = KickPushListener(self, config, presence=presence)
-        # Twitch push (EventSub WebSocket): opt-in, needs a one-time authorization.
-        from msr.twitch_push import TwitchPushListener
+        # MSK uses timed checks for Twitch. Keep the compatibility attribute for
+        # existing shutdown/control callers; no EventSub listener is created.
         data_dir = os.path.dirname(os.path.abspath(getattr(config, 'config_file', 'config.ini')))
-        self.twitch_push = TwitchPushListener(
-            self, config, presence=presence,
-            data_dir=data_dir)
+        self.twitch_push = None
         # Lightweight polling coordinator: polls offline channels in-process using
         # batch Twitch Helix / Kick HTTP / a small bounded thread pool, spawning
         # mp.Process capture workers only when a channel goes live.
@@ -1747,6 +1745,9 @@ class StreamRecorder:
         A per-channel spawn guard prevents a second call from racing through before
         the first one has registered its new process.
         """
+        if str(channel_name).lower().startswith("fishtank:"):
+            logging.warning("Fishtank is no longer supported; existing archives are kept.")
+            return
         if not self.is_running:
             logging.warning("Cannot start channel — no active recording session")
             return

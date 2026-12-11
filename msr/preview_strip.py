@@ -22,6 +22,15 @@ from msr import preview_state as _preview_state
 from msr import themes as _themes
 
 
+def preview_interval_ms(config):
+    """Zero turns off previews; other values select the target cadence."""
+    try:
+        seconds = int(config.get("GUI", "preview_interval_seconds", fallback="1"))
+    except (ValueError, TypeError):
+        seconds = 1
+    return seconds * 1000 if 0 <= seconds <= 10 else 1000
+
+
 class PreviewStrip:
     """Horizontal strip of live recording thumbnails with double-click pin view."""
 
@@ -63,6 +72,7 @@ class PreviewStrip:
         self._kick_queued = False
         self._executor: ThreadPoolExecutor | None = None
         self._destroyed = False
+        self._previews_disabled = False
 
         self.wrap = tk.Frame(parent)
         self.wrap.pack(fill=tk.X, padx=10, pady=(0, 6))
@@ -373,6 +383,8 @@ class PreviewStrip:
                 return
         except tk.TclError:
             return
+        if preview_interval_ms(self.config) == 0:
+            return
         self._sync_tiles(keys)
         for row in results:
             ch_name = row[0]
@@ -402,7 +414,25 @@ class PreviewStrip:
                 self.root.after_cancel(self._after_id)
             except tk.TclError:
                 pass
-        self._after_id = self.root.after(self.PREVIEW_MS, self.tick)
+        interval = preview_interval_ms(self.config)
+        self._after_id = self.root.after(interval or self.PREVIEW_MS, self.tick)
+        if interval == 0:
+            if not self._previews_disabled:
+                self._previews_disabled = True
+                self._again = False
+                self.hide_big()
+                for ch_name, tile in list(self._tiles.items()):
+                    tile["frame"].destroy()
+                    self._pstate.forget(ch_name)
+                self._tiles.clear()
+                self._photos.clear()
+                self.empty_label.configure(text="Live previews disabled in Options")
+                self.empty_label.pack(side=tk.LEFT)
+                self.canvas.configure(height=28)
+            return
+        if self._previews_disabled:
+            self._previews_disabled = False
+            self.empty_label.configure(text="Live previews appear here while channels are recording")
         try:
             if not self.wrap.winfo_viewable():
                 return

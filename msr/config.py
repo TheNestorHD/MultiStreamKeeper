@@ -92,6 +92,7 @@ def _coerce_specs():
         ("Telegram", "delete_after_upload", "bool", False, None, None),
         ("Advanced", "verbose", "bool", False, None, None),
         ("Advanced", "streamlink_debug", "bool", False, None, None),
+        ("GUI", "preview_interval_seconds", "int", 1, 0, 10),
         ("GUI", "dark_mode", "bool", True, None, None),
         ("GUI", "minimize_to_tray", "bool", True, None, None),
         ("GUI", "notifications", "bool", True, None, None),
@@ -335,6 +336,7 @@ class Config:
         },
         'GUI': {
             'dark_mode': 'true',
+            'preview_interval_seconds': '1',  # 0 disables frame grabs
             'minimize_to_tray': 'true',
             'notifications': 'true',
             'window_state_file': 'window_state.json',

@@ -113,10 +113,7 @@ class RosterPanel:
     # ── Widget construction ─────────────────────────────────────────────────
 
     def _compute_fishtank_login(self) -> bool:
-        return bool(
-            str(self.config.get("Fishtank", "email", fallback="") or "").strip()
-            and fishtank_password(self.config).strip()
-        )
+        return False  # MSK no longer offers the dedicated Fishtank login.
 
     def refresh_fishtank_login(self) -> None:
         self._fishtank_login = self._compute_fishtank_login()
@@ -566,6 +563,8 @@ class RosterPanel:
     # ── Add / remove / reorder / sort ───────────────────────────────────────
 
     def _add_channel_from_dialog(self, name: str, platform: str):
+        if platform == "fishtank":
+            return False, "Fishtank is no longer supported."
         existing_names = [ch["name"] for ch in self.channels]
         is_valid, error_msg = validate_channel_name(name, platform, existing_names)
         if not is_valid:
@@ -686,7 +685,7 @@ class RosterPanel:
             "present": "ok", "missing": "no cookie", "expired": "EXPIRED",
             "unknown": "unknown", "login": "email/password login",
         }
-        lines = [f"{cp.PLATFORM_LABELS[p]}: {words.get(s, s)}" for p, s in summary.items()]
+        lines = [f"{cp.PLATFORM_LABELS[p]}: {words.get(s, s)}" for p, s in summary.items() if p != "fishtank"]
         return (
             "Per-site cookies (cookies.txt):\n" + "\n".join(lines)
             + f"\n\n{cp.BADGE_GLYPH} on a channel = its site needs attention."

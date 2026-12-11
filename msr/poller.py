@@ -227,7 +227,7 @@ class PollCoordinator:
         return bool(choice.ok), choice.reason or ""
 
     def _push_active(self, slot: _ChannelSlot) -> bool:
-        if slot.platform not in ("kick", "twitch"):
+        if slot.platform != "kick":
             return False
         try:
             return bool(self.runtime.get(f"{slot.platform}_push:{slot.key}", False))
@@ -291,6 +291,12 @@ class PollCoordinator:
                         "size": "", "time": "", "progress": 0,
                     })
                     continue
+                if parsed[0] == "fishtank":
+                    self._emit_status(ch, {
+                        "status": "Error", "detail": "Fishtank support retired; archives kept",
+                        "size": "", "time": "", "progress": 0,
+                    })
+                    continue
                 parsed_list.append((ch, parsed[0], parsed[1]))
 
             non_batched = [item for item in parsed_list if item[1] not in ("twitch", "fishtank")]
@@ -335,6 +341,12 @@ class PollCoordinator:
         if parsed is None:
             return False
         platform, username = parsed
+        if platform == "fishtank":
+            self._emit_status(channel_key, {
+                "status": "Error", "detail": "Fishtank support retired; archives kept",
+                "size": "", "time": "", "progress": 0,
+            })
+            return False
         url, norm_user = _build_channel_url(platform, username)
         now = self._clock()
         poll_base = self._poll_base_seconds()
